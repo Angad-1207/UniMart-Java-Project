@@ -1,0 +1,11 @@
+bin/
+*.class
+sources.txt
+reports/*.csv
+reports/*.txt
+data/exported_*
+.vscode/
+*.iml
+.idea/
+*.DS_Store
+Thumbs.db

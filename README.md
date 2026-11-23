@@ -19,7 +19,6 @@ UniMart aims to make student-to-student transactions more accessible, organized 
 ### 1. Student Registration and Authentication
 - Registration restricted to Chitkara University email addresses (`@chitkara.edu.in`).
 - Input validation and duplicate account prevention.
-- Secure password hashing using PBKDF2WithHmacSHA256 with cryptographic salts.
 - Student login and logout functionality.
 
 ### 2. Student Marketplace
@@ -123,6 +122,31 @@ UniMart follows a layered architecture to separate application responsibilities 
 
 ---
 
+## Java Concepts Used in the Project
+
+The following Java concepts are used to implement different features of UniMart.
+
+| Java Concept | Where It Is Used | Purpose |
+|---|---|---|
+| Classes and Objects | `model`, `service`, `dao` packages | Represent students, products, requests and application operations using objects. |
+| Object-Oriented Programming | Throughout the project | Organizes application functionality into classes and objects. |
+| Encapsulation | Model classes, where implemented | Protects object data and provides controlled access to class members. |
+| Constructors | Model and other classes | Initialize objects when they are created. |
+| Exception Handling | `exception` package and database operations | Handles runtime errors using exception-handling mechanisms. |
+| Collections Framework | Marketplace and request management | Stores and manages groups of products, students and requests. |
+| Generics | `generic` package – `Paginator<T>` | Creates reusable components that can work with different data types. |
+| JDBC | `dao` package and `DatabaseConnection.java` | Connects Java with MySQL and performs database operations. |
+| Multithreading | Notification processing | Allows notification processing to run in a separate thread. |
+| Synchronization | Notification queue | Coordinates access to shared resources between threads. |
+| Producer-Consumer Pattern | Notification system | Coordinates notification production and background processing. |
+| File Handling | CSV import/export and report generation | Reads and writes files using Java I/O. |
+| Stream API | Data processing and report aggregation | Processes collections using Stream API operations where implemented. |
+| Packages | `com.unimart` and its subpackages | Organizes related Java classes into logical groups. |
+| String Handling | Registration, login, search and validation | Processes and validates textual input. |
+| Access Modifiers | Classes and their members | Controls access to classes, methods and variables. |
+
+---
+
 ## Project Directory Structure
 
 ```text
@@ -156,6 +180,7 @@ UniMart/
 │
 ├── reports/
 ├── .gitignore
+├── .gitattributes
 ├── build.bat
 ├── run.bat
 └── README.md
@@ -192,7 +217,7 @@ src/com/unimart/util/DatabaseConnection.java
 
 Configure your local MySQL connection URL, username and password.
 
-Do not publish personal database credentials on GitHub.
+**Important:** Do not publish personal database credentials on GitHub.
 
 ### Step 3: Initialize the Database
 

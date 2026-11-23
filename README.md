@@ -1,182 +1,263 @@
 # UniMart – Chitkara University Student Marketplace
 
-![Java](https://img.shields.io/badge/Java-JDK%2021%2F26-orange)
+![Java](https://img.shields.io/badge/Java-JDK%2021%2B-orange)
 ![MySQL](https://img.shields.io/badge/Database-MySQL%208.0-blue)
-![Architecture](https://img.shields.io/badge/Architecture-Console%20Layered%20(DAO%2BService)-green)
-![Status](https://img.shields.io/badge/Status-Fully%20Functional%20%26%20Tested%20(20%2F20%20Tests%20Passed)-brightgreen)
+![Architecture](https://img.shields.io/badge/Architecture-Layered%20Architecture-green)
 
-UniMart is a console-based marketplace application developed exclusively for students of **Chitkara University**. It enables students to **Buy, Sell, Rent, and Donate** products (academic textbooks, lab kits, electronics, sports gear, drafters, stationery) within their campus community.
+**A Java-Based Campus Marketplace for Buying, Selling, Renting and Donating Products.**
 
-Developed for the **3rd-Semester BTech CSE "Programming in Java" Continuous Assessment 3 (CA-3)**, UniMart comprehensively integrates every topic from **Lectures 1 to 54** of the official syllabus into real marketplace workflows—without any artificial or disconnected demonstration classes.
+UniMart is a console-based student marketplace developed for **Chitkara University**. It provides a common platform where students can buy, sell, rent and donate academic and everyday products within their university community.
 
----
+The application is developed using **Core Java, Object-Oriented Programming and MySQL**, following a layered architecture that separates user interaction, business logic, database operations and application models.
 
-## 🌟 Key Features & Improvements
-
-1. **Nested Dashboard Navigation System**
-   - Implements beginner-friendly `while`-loop submenus across all Student Dashboard features.
-   - Users remain within their selected feature until explicitly choosing **Back to Main Dashboard**.
-   - After completing any sub-feature operation, pressing `[ENTER]` redisplays the feature submenu.
-   - Clear distinction between **Back to Main Dashboard**, **Logout** (returns to guest Main Navigation), and **Exit Application** (graceful shutdown with background thread termination).
-
-2. **Public Marketplace Catalog (Ascending Product ID Sorting)**
-   - Displays all available products in strictly ascending order of Product ID (lowest ID first).
-   - Includes `SELL`, `RENT`, and `DONATE` listings.
-   - Aligned console table with separate **Owner** column.
-   - Integrated with generic `Paginator<T>` for clean browsing without logging in.
-
-3. **Community Donations & Rentals (30 Predefined Campus Listings)**
-   - Dedicated **UniMart Community** student identity (`community@chitkara.edu.in`).
-   - **Exactly 15 Default Donation Products**: Engineering Mathematics, DSA books, drafters, calculators, lab manuals, and notes—all at Rs.0.00 (`DONATE`).
-   - **Exactly 15 Default Rental Products**: Advanced scientific/graphing calculators, Arduino/Raspberry Pi kits, digital multimeters, badminton rackets, basketballs, and presentation remotes (`RENT`).
-   - 100% idempotent database seeding via `DatabaseSeeder.java` and `database/migration_update.sql` (zero duplicate listings upon multiple runs).
-
-4. **Product Ownership & Self-Action Blocking**
-   - Distinct **Owner** column formatted in all product tables:
-     - `Angad Singh Walia [MY LISTING]`
-     - `Aarav Sharma [OTHER STUDENT]`
-     - `UniMart Community [COMMUNITY LISTING]`
-   - Displays detailed product information and prevents self-purchasing, self-renting, or self-claiming:
-     `[WARNING] This is your own listing. You cannot purchase, rent or claim your own product.`
-
-5. **Professional About UniMart Section**
-   - Enhanced console presentation featuring prominent ANSI color styling (Chitkara red/white theme), structured section headers, and formatted borders.
-
-6. **Chitkara University Exclusive Registration & Security**
-   - Strictly enforces the `@chitkara.edu.in` domain.
-   - Rejects personal domains (`gmail.com`, `yahoo.com`, etc.) via custom checked `InvalidEmailException`.
-   - Passwords securely hashed with **PBKDF2WithHmacSHA256** and cryptographic salts.
-
-7. **Multithreaded Notification System**
-   - Daemon worker thread following the **Producer-Consumer** pattern with synchronized queue and guarded blocks (`wait()` / `notifyAll()`).
+UniMart aims to make student-to-student transactions more accessible, organized and convenient while encouraging the reuse of educational resources and other useful products.
 
 ---
 
-## 🛠️ Technology Stack
+## Key Features
+
+### 1. Student Registration and Authentication
+- Registration restricted to Chitkara University email addresses (`@chitkara.edu.in`).
+- Input validation and duplicate account prevention.
+- Secure password hashing using PBKDF2WithHmacSHA256 with cryptographic salts.
+- Student login and logout functionality.
+
+### 2. Student Marketplace
+- Browse products listed by students and the UniMart Community.
+- View product details, prices and ownership information.
+- Search, filter and sort available products.
+- Display listings in ascending Product ID order.
+- Prevent students from purchasing, renting or claiming their own listings.
+
+### 3. Buying and Selling
+- Create product listings for sale.
+- Browse available products.
+- Submit purchase requests.
+- Manage incoming and outgoing purchase requests.
+- Track request status.
+
+### 4. Rental Management
+- Browse products available for rent.
+- Submit rental requests with start and end dates.
+- Calculate rental costs based on rental duration.
+- Validate rental schedules and prevent conflicting bookings.
+- Manage rental requests.
+
+### 5. Community Donations
+- Dedicated UniMart Community identity.
+- Predefined academic resources available for donation.
+- Browse and claim donated products.
+- Process donation requests through the application.
+
+### 6. Notification System
+- Background notification processing using Java multithreading.
+- Producer-Consumer design pattern.
+- Synchronized notification queue.
+- Thread coordination using `wait()` and `notifyAll()`.
+- Notification persistence using MySQL.
+
+### 7. Reports and File Management
+- CSV import and export functionality.
+- File handling using Java I/O streams.
+- Marketplace and transaction report generation.
+- Data processing and aggregation.
+
+### 8. Console Navigation
+- Public marketplace browsing.
+- Student authentication and dashboard.
+- Feature-specific nested menus.
+- Separate back, logout and exit operations.
+- Formatted console interface.
+
+---
+
+## Technology Stack
 
 | Component | Technology |
 |---|---|
-| **Language** | Java (JDK 21 / 26 compatible) |
-| **Paradigm** | Core Java, Object-Oriented Programming, Generics |
-| **Database** | MySQL 8.0 (InnoDB engine with Foreign Keys and Indexes) |
-| **Driver** | MySQL Connector/J 8.3.0 |
-| **Interface** | Formatted ANSI Console UI |
-| **Tooling** | Pure `javac` / `java` (no external build engines like Maven or Gradle required) |
+| Programming Language | Java (JDK 21 or later) |
+| Database | MySQL 8.0 |
+| Database Connectivity | JDBC |
+| JDBC Driver | MySQL Connector/J 8.3.0 |
+| Programming Concepts | OOP, Collections, Generics, Exception Handling, Multithreading, Stream API |
+| User Interface | Java Console |
+| File Handling | Java I/O and CSV |
+| Compilation | javac and Java |
 
 ---
 
-## 📁 Project Directory Structure
+## Project Architecture
 
+UniMart follows a layered architecture to separate application responsibilities and improve code organization.
+
+```text
+                  USER
+                    |
+                    v
+              CONSOLE LAYER
+         MainMenu / DashboardMenu
+                    |
+                    v
+               SERVICE LAYER
+        Business Logic and Validation
+                    |
+                    v
+                 DAO LAYER
+          Database Operations (JDBC)
+                    |
+                    v
+              MYSQL DATABASE
 ```
+
+### Main Java Packages
+
+| Package | Responsibility |
+|---|---|
+| `model` | Student, Product, Request and Notification entities |
+| `console` | Menus, navigation and console interface |
+| `service` | Authentication, marketplace and transaction logic |
+| `dao` | Database operations and CRUD functionality using JDBC |
+| `util` | Database connection, validation, file handling and notifications |
+| `exception` | Custom exception handling |
+| `generic` | Reusable generic components such as `Paginator<T>` |
+
+---
+
+## Project Directory Structure
+
+```text
 UniMart/
+│
 ├── src/
 │   └── com/unimart/
-│       ├── Main.java                          # Bootstrap, daemon launcher, shutdown hooks
-│       ├── VerificationTest.java              # 20-test automated verification suite
+│       ├── Main.java
 │       ├── model/
-│       │   ├── Student.java                   # Student entity (encapsulation)
-│       │   ├── Product.java                   # Product entity (implements Comparable)
-│       │   ├── Request.java                   # Abstract base class
-│       │   ├── PurchaseRequest.java           # Purchase request (inheritance/polymorphism)
-│       │   ├── RentalRequest.java             # Rental booking request
-│       │   ├── DonationRequest.java           # Donation claim request
-│       │   ├── Notification.java              # Priority-based notification (Comparable)
-│       │   ├── Searchable.java                # Interface for catalog searching
-│       │   └── Exportable.java                # Interface for CSV export
-│       ├── dao/
-│       │   ├── StudentDAO.java                # Student JDBC CRUD & email HashSet
-│       │   ├── ProductDAO.java                # Product JDBC CRUD, LinkedHashSet, TreeSet (ID ASC)
-│       │   ├── PurchaseRequestDAO.java        # ACID Transactions (commit/rollback, ID ASC)
-│       │   ├── RentalRequestDAO.java          # Rental booking & conflict checks (ID ASC)
-│       │   ├── DonationRequestDAO.java        # Donation claims & transactions (ID ASC)
-│       │   └── NotificationDAO.java           # Notification persistence
-│       ├── service/
-│       │   ├── AuthService.java               # Auth, domain checks, PBKDF2 hashing
-│       │   ├── ProductService.java            # Stream API search, filter, sort, community methods
-│       │   ├── PurchaseService.java           # Buy request workflow & producer logic
-│       │   ├── RentalService.java             # Rent calculations & schedule validation
-│       │   ├── DonationService.java           # Non-profit donation claim processing
-│       │   └── ReportService.java             # Metrics aggregation & stream reduction
 │       ├── console/
-│       │   ├── ConsoleUI.java                 # Formatted banners, 2D array tables, ANSI colors, prompts
-│       │   ├── MainMenu.java                  # Guest menu with Community submenu & About UniMart
-│       │   └── DashboardMenu.java             # Authenticated student dashboard with nested submenus
+│       ├── dao/
+│       ├── service/
 │       ├── util/
-│       │   ├── DatabaseConnection.java        # Singleton connection manager
-│       │   ├── DatabaseSeeder.java            # Idempotent community seeder (15 donations + 15 rentals)
-│       │   ├── InputValidator.java            # Regex validation & Chitkara domain checks
-│       │   ├── NotificationProcessor.java     # Multithreading worker (Producer-Consumer)
-│       │   ├── FileManager.java               # Byte/Char streams, StreamTokenizer, CSV I/O
-│       │   └── Result.java                    # Generic Result<T> wrapper
 │       ├── exception/
-│       │   ├── InvalidEmailException.java     # Checked custom exception
-│       │   ├── DuplicateRegistrationException.java
-│       │   ├── ProductNotFoundException.java  # Unchecked custom exception
-│       │   └── InvalidRequestException.java
 │       └── generic/
-│           └── Paginator.java                 # Generic in-memory Paginator<T>
-├── lib/
-│   └── mysql-connector-j-8.3.0.jar           # Official MySQL JDBC Driver
+│
 ├── database/
-│   ├── schema.sql                             # DDL table creation script
-│   ├── seed.sql                               # Complete database seed script (Idempotent)
-│   └── migration_update.sql                   # Safe non-destructive update script for existing DB
+│   ├── schema.sql
+│   └── seed.sql
+│
+├── lib/
+│   └── mysql-connector-j-8.3.0.jar
+│
 ├── data/
-│   └── sample_products.csv                    # Sample file for CSV import
-├── reports/                                   # Target directory for exported reports
+│   └── sample_products.csv
+│
 ├── docs/
-│   ├── PROJECT_DOCUMENTATION.md               # Complete architectural specifications
-│   ├── SYLLABUS_MAPPING.md                    # Line-by-line mapping for Lectures 1–54
-│   └── TEST_CASES.md                          # Comprehensive test execution records (20 tests)
+│   ├── PROJECT_DOCUMENTATION.md
+│   ├── SYLLABUS_MAPPING.md
+│   └── TEST_CASES.md
+│
+├── reports/
 ├── .gitignore
-├── build.bat                                  # Windows 1-click compilation script
-└── run.bat                                    # Windows 1-click execution script
+├── build.bat
+├── run.bat
+└── README.md
 ```
 
 ---
 
-## ⚙️ Prerequisites & Setup Instructions
+## Prerequisites
 
-### 1. Requirements
-- **Java Development Kit (JDK 21 or later)**: Ensure `javac` and `java` are available on your system `PATH`.
-- **MySQL Server 8.0**: Ensure the MySQL service is running on `localhost:3306`.
+Install the following before running UniMart:
 
-### 2. Database Initialization
+1. **Java Development Kit (JDK 21 or later)** with `java` and `javac` available in the system PATH.
+2. **MySQL Server 8.0** running on your computer.
+3. MySQL configured with the credentials used by the application.
 
-#### For a Fresh Installation:
+The MySQL Connector/J driver is included in the `lib` directory.
+
+## Installation and Setup
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/Angad-1207/UniMart-Java-Project.git
+cd UniMart-Java-Project
+```
+
+### Step 2: Configure Database Connection
+
+Open:
+
+```text
+src/com/unimart/util/DatabaseConnection.java
+```
+
+Configure your local MySQL connection URL, username and password.
+
+Do not publish personal database credentials on GitHub.
+
+### Step 3: Initialize the Database
+
+For a fresh installation, execute:
+
 ```bash
 mysql -u root -p < database/schema.sql
 mysql -u root -p < database/seed.sql
 ```
 
-#### For an Existing Database Installation:
-Run the safe, non-destructive migration script which will preserve all existing student accounts and products while adding the UniMart Community identity and the 30 default listings:
-```bash
-mysql -u root -p unimart_db < database/migration_update.sql
+The application also includes automatic community data seeding through `DatabaseSeeder.java`.
+
+**Note:** The schema script is intended for fresh database initialization. Do not execute it on an existing database without checking its effects on existing data.
+
+### Step 4: Compile the Application
+
+On Windows, execute:
+
+```bat
+build.bat
 ```
 
-*(Note: The Java application also includes automatic idempotent seeding on startup via `DatabaseSeeder.java`).*
+### Step 5: Run UniMart
+
+Execute:
+
+```bat
+run.bat
+```
+
+The UniMart application will start in the console.
 
 ---
 
-## 🚀 Compilation & Running
+## Project Documentation
 
-### Windows (1-Click Batch Files)
-- **Compile:** Run `build.bat`.
-- **Launch Application:** Run `run.bat`.
+Additional documentation is available in the `docs` directory:
 
-### Running the Automated Verification Suite
-```cmd
-java -cp "bin;lib/*" com.unimart.VerificationTest
-```
-*(All 20 comprehensive unit and workflow tests pass automatically).*
+- **PROJECT_DOCUMENTATION.md** – Project architecture, design and implementation details.
+- **SYLLABUS_MAPPING.md** – Mapping of Java course concepts to project implementation.
+- **TEST_CASES.md** – Documented application test scenarios and results.
 
 ---
 
-## 🎓 Syllabus & Rubric Alignment (CA-3)
+## Academic Information
 
-- **Problem Statement (3 Marks)**: Addresses fragmentation, safety risks, and waste in university student commerce through an authentic internal network.
-- **Objectives & Scope (2 Marks)**: Clear, achievable functional scope covering buy, sell, rent, and donate models.
-- **Project Design & Prototype (9 Marks)**: Robust 5-layer decoupled architecture, relational schema with foreign key integrity, and interactive console flow with nested submenus.
-- **Course Concepts Integration (6 Marks)**: 100% of Lectures 1 to 54 mapped with line-level code references in `docs/SYLLABUS_MAPPING.md`.
-- **Code Quality & Documentation (5 Marks)**: Clean naming conventions, exhaustive test records in `docs/TEST_CASES.md`, and zero compiler warnings.
+| Detail | Information |
+|---|---|
+| Project | UniMart – Chitkara University Student Marketplace |
+| Course | Programming in Java |
+| Assessment | Continuous Assessment 3 (CA-3) |
+| Program | B.Tech – Computer Science and Engineering |
+| Semester | 3rd Semester |
+| University | Chitkara University |
+
+---
+
+## Contributors
+
+Developed collaboratively as a group academic project.
+
+- **Angad Singh Walia**
+- **Bhoomi Bansal**
+- **Prapti Chadha**
+
+---
+
+**UniMart – Connecting Students Through a Shared Campus Marketplace.**

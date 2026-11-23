@@ -1,1 +1,2 @@
-*.bat linguist-detectable=false
+build.bat linguist-detectable=false
+run.bat linguist-detectable=false

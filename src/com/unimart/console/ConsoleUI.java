@@ -3,6 +3,10 @@ package com.unimart.console;
 import com.unimart.model.Product;
 import com.unimart.model.Request;
 
+import java.sql.Date;
+import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Scanner;
 
@@ -14,6 +18,42 @@ import java.util.Scanner;
 public class ConsoleUI {
 
     private static final Scanner SCANNER = new Scanner(System.in);
+
+    // Indian Date and Date-Time Formatters (DD/MM/YYYY)
+    public static final DateTimeFormatter INDIAN_DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    public static final DateTimeFormatter INDIAN_DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy hh:mm a");
+
+    /**
+     * Formats a LocalDate into Indian DD/MM/YYYY format.
+     */
+    public static String formatDate(LocalDate date) {
+        if (date == null) return "N/A";
+        return date.format(INDIAN_DATE_FORMAT);
+    }
+
+    /**
+     * Formats a java.sql.Date into Indian DD/MM/YYYY format.
+     */
+    public static String formatDate(Date date) {
+        if (date == null) return "N/A";
+        return date.toLocalDate().format(INDIAN_DATE_FORMAT);
+    }
+
+    /**
+     * Formats a java.sql.Timestamp into Indian DD/MM/YYYY format.
+     */
+    public static String formatDate(Timestamp timestamp) {
+        if (timestamp == null) return "N/A";
+        return timestamp.toLocalDateTime().format(INDIAN_DATE_FORMAT);
+    }
+
+    /**
+     * Formats a java.sql.Timestamp into Indian DD/MM/YYYY hh:mm a format.
+     */
+    public static String formatDateTime(Timestamp timestamp) {
+        if (timestamp == null) return "N/A";
+        return timestamp.toLocalDateTime().format(INDIAN_DATE_TIME_FORMAT);
+    }
 
     // ANSI Escape Codes for Professional Console Styling
     public static final String ANSI_RESET = "\u001B[0m";
@@ -83,12 +123,12 @@ public class ConsoleUI {
         }
 
         // Header and column widths
-        // Columns: ID(4), Title(26), Category(12), Type(6), Price(11), Condition(9), Status(10), Owner(38)
-        String format = "| %-4s | %-26s | %-12s | %-6s | %-11s | %-9s | %-10s | %-38s |%n";
-        String separator = "+------+----------------------------+--------------+--------+-------------+-----------+------------+----------------------------------------+";
+        // Columns: ID(4), Title(26), Category(12), Type(6), Price(11), Condition(9), Status(10), Listed On(10), Owner(38)
+        String format = "| %-4s | %-26s | %-12s | %-6s | %-11s | %-9s | %-10s | %-10s | %-38s |%n";
+        String separator = "+------+----------------------------+--------------+--------+-------------+-----------+------------+------------+----------------------------------------+";
 
         System.out.println(separator);
-        System.out.printf(format, "ID", "Product Title", "Category", "Type", "Price", "Condition", "Status", "Owner");
+        System.out.printf(format, "ID", "Product Title", "Category", "Type", "Price", "Condition", "Status", "Listed On", "Owner");
         System.out.println(separator);
 
         for (Product p : products) {
@@ -151,6 +191,7 @@ public class ConsoleUI {
                     priceStr,
                     p.getCondition(),
                     p.getStatus(),
+                    formatDate(p.getCreatedAt()),
                     ownerDisplay
             );
         }
@@ -167,11 +208,11 @@ public class ConsoleUI {
             return;
         }
 
-        String format = "| %-4s | %-8s | %-4s | %-24s | %-16s | %-9s |%n";
-        String separator = "+------+----------+------+--------------------------+------------------+-----------+";
+        String format = "| %-4s | %-8s | %-24s | %-13s | %-16s | %-16s | %-9s | %-10s |%n";
+        String separator = "+------+----------+--------------------------+---------------+------------------+------------------+-----------+------------+";
 
         System.out.println(separator);
-        System.out.printf(format, "Req#", "Type", "Prod", "Product Name", "Requester", "Status");
+        System.out.printf(format, "Req#", "Type", "Product Name", "Category", "Requester", "Owner", "Status", "Date");
         System.out.println(separator);
 
         for (Request r : requests) {
@@ -180,18 +221,30 @@ public class ConsoleUI {
                 pName = pName.substring(0, 21) + "...";
             }
 
+            String catName = r.getCategoryName();
+            if (catName != null && catName.length() > 13) {
+                catName = catName.substring(0, 10) + "...";
+            }
+
             String rName = r.getRequesterName();
             if (rName != null && rName.length() > 16) {
                 rName = rName.substring(0, 13) + "...";
             }
 
+            String oName = r.getOwnerName();
+            if (oName != null && oName.length() > 16) {
+                oName = oName.substring(0, 13) + "...";
+            }
+
             System.out.printf(format,
                     r.getRequestId(),
                     r.getRequestType(),
-                    r.getProductId(),
                     pName != null ? pName : "#" + r.getProductId(),
+                    catName != null ? catName : "-",
                     rName != null ? rName : "#" + r.getRequesterId(),
-                    r.getStatus()
+                    oName != null ? oName : (r.getOwnerId() > 0 ? "#" + r.getOwnerId() : "-"),
+                    r.getStatus(),
+                    formatDate(r.getCreatedAt())
             );
         }
         System.out.println(separator);

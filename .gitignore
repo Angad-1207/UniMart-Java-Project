@@ -3,6 +3,8 @@ bin/
 sources.txt
 reports/*.csv
 reports/*.txt
+data/reports/*.csv
+data/reports/*.txt
 data/exported_*
 .vscode/
 *.iml

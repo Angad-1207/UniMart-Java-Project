@@ -15,9 +15,13 @@ public abstract class Request {
     protected int requestId;
     protected int productId;
     protected String productName;
+    protected String categoryName;
     protected int requesterId;
     protected String requesterName;
     protected String requesterEmail;
+    protected int ownerId;
+    protected String ownerName;
+    protected String ownerEmail;
     protected RequestStatus status;
     protected Timestamp createdAt;
     protected Timestamp updatedAt;
@@ -111,6 +115,38 @@ public abstract class Request {
 
     public void setUpdatedAt(Timestamp updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getCategoryName() {
+        return categoryName;
+    }
+
+    public void setCategoryName(String categoryName) {
+        this.categoryName = categoryName;
+    }
+
+    public int getOwnerId() {
+        return ownerId;
+    }
+
+    public void setOwnerId(int ownerId) {
+        this.ownerId = ownerId;
+    }
+
+    public String getOwnerName() {
+        return ownerName;
+    }
+
+    public void setOwnerName(String ownerName) {
+        this.ownerName = ownerName;
+    }
+
+    public String getOwnerEmail() {
+        return ownerEmail;
+    }
+
+    public void setOwnerEmail(String ownerEmail) {
+        this.ownerEmail = ownerEmail;
     }
 
     @Override

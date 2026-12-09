@@ -26,10 +26,10 @@ public class PurchaseRequest extends Request {
 
     @Override
     public String getRequestSummary() {
-        return String.format("Purchase Request #%d | Product: %s | Buyer: %s (%s) | Status: %s",
+        return String.format("Purchase Request #%d | Product: %s | Buyer: %s | Seller: %s | Status: %s",
                 requestId, productName != null ? productName : ("#" + productId),
                 requesterName != null ? requesterName : ("ID:" + requesterId),
-                requesterEmail != null ? requesterEmail : "", status);
+                ownerName != null ? ownerName : ("ID:" + ownerId), status);
     }
 
     public int getBuyerId() {

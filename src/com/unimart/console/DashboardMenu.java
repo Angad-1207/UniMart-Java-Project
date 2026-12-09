@@ -7,14 +7,13 @@ import com.unimart.service.*;
 import com.unimart.util.FileManager;
 import com.unimart.util.Result;
 
+import java.io.File;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 
 /**
  * Authenticated Student Dashboard menu with comprehensive nested-menu navigation.
- * Covers: All marketplace actions, Paginator<T> generic pagination (Lecture 47),
- * Streams search & filter (Lectures 45–46), Notifications, and File I/O (Lectures 49–54).
  */
 public class DashboardMenu {
 
@@ -23,22 +22,22 @@ public class DashboardMenu {
     private final PurchaseService purchaseService;
     private final RentalService rentalService;
     private final DonationService donationService;
-    private final ReportService reportService;
     private final NotificationDAO notificationDAO;
+
+    // Session-based Wishlist (stores products added by the logged-in student)
+    private final List<Product> wishlist = new ArrayList<>();
 
     public DashboardMenu(AuthService authService,
                          ProductService productService,
                          PurchaseService purchaseService,
                          RentalService rentalService,
                          DonationService donationService,
-                         ReportService reportService,
                          NotificationDAO notificationDAO) {
         this.authService = authService;
         this.productService = productService;
         this.purchaseService = purchaseService;
         this.rentalService = rentalService;
         this.donationService = donationService;
-        this.reportService = reportService;
         this.notificationDAO = notificationDAO;
     }
 
@@ -54,15 +53,15 @@ public class DashboardMenu {
             ConsoleUI.printSectionHeader("Student Dashboard | User: " + student.getName() + " (" + student.getEmail() + ")");
             System.out.println("  1.  View My Profile");
             System.out.println("  2.  Update My Profile");
-            System.out.println("  3.  Browse Products (Paginated Catalog & Actions)");
-            System.out.println("  4.  Search & Filter Products (Stream API)");
-            System.out.println("  5.  List a Product (Sell / Rent / Donate)");
-            System.out.println("  6.  Manage My Listings (Update / Delete)");
-            System.out.println("  7.  View Incoming Requests (Approve / Reject)");
-            System.out.println("  8.  My Transaction History (Purchases / Rentals / Donations)");
-            System.out.println("  9.  View Notifications " + (unreadNotifications > 0 ? "[" + unreadNotifications + " NEW!]" : "[0]"));
-            System.out.println("  10. Export Reports (CSV & Binary File Streams)");
-            System.out.println("  11. Import Products from CSV (StreamTokenizer & BufferedReader)");
+            System.out.println("  3.  Browse Products");
+            System.out.println("  4.  Search & Filter Products");
+            System.out.println("  5.  List a Product");
+            System.out.println("  6.  My Listings");
+            System.out.println("  7.  Incoming Requests");
+            System.out.println("  8.  Transaction History");
+            System.out.println("  9.  Notifications " + (unreadNotifications > 0 ? "[" + unreadNotifications + " NEW!]" : "[0]"));
+            System.out.println("  10. My Wishlist [" + wishlist.size() + "]");
+            System.out.println("  11. Reports & Data Export");
             System.out.println("  12. Logout");
             System.out.println("----------------------------------------------------------------------------");
 
@@ -77,9 +76,10 @@ public class DashboardMenu {
                 case 7 -> incomingRequestsMenu(student);
                 case 8 -> transactionHistoryMenu(student);
                 case 9 -> notificationsMenu(student);
-                case 10 -> exportReportsMenu(student);
-                case 11 -> importProductsMenu(student);
+                case 10 -> wishlistMenu(student);
+                case 11 -> reportsAndExportMenu(student);
                 case 12 -> {
+                    wishlist.clear(); // Reset session wishlist on logout
                     authService.logout();
                     ConsoleUI.printSuccess("Logged out successfully.");
                     active = false;
@@ -107,7 +107,7 @@ public class DashboardMenu {
                     System.out.println("  Full Name    : " + student.getName());
                     System.out.println("  Email        : " + student.getEmail());
                     System.out.println("  Domain       : Chitkara University (@chitkara.edu.in)");
-                    System.out.println("  Member Since : " + (student.getCreatedAt() != null ? student.getCreatedAt() : "Active Session"));
+                    System.out.println("  Member Since : " + (student.getCreatedAt() != null ? ConsoleUI.formatDate(student.getCreatedAt()) : "Active Session"));
                     ConsoleUI.pressEnterToContinue();
                 }
                 case 2 -> inSubmenu = false;
@@ -160,19 +160,24 @@ public class DashboardMenu {
         boolean inSubmenu = true;
         while (inSubmenu && authService.isLoggedIn()) {
             ConsoleUI.printSectionHeader("Browse Products");
-            System.out.println("  1. View Paginated Product Catalog");
+            System.out.println("  1. View Product Catalog");
             System.out.println("  2. Interact with a Product (Buy / Rent / Claim by ID)");
-            System.out.println("  3. Back to Main Dashboard");
+            System.out.println("  3. Add Product to Wishlist by ID");
+            System.out.println("  4. Back to Main Dashboard");
             System.out.println("----------------------------------------------------------------------------");
 
-            int choice = ConsoleUI.readInt("Select an option", 1, 3);
+            int choice = ConsoleUI.readInt("Select an option", 1, 4);
             switch (choice) {
                 case 1 -> browseCatalog(student);
                 case 2 -> {
                     handleProductAction(student);
                     ConsoleUI.pressEnterToContinue();
                 }
-                case 3 -> inSubmenu = false;
+                case 3 -> {
+                    addToWishlistPrompt(student);
+                    ConsoleUI.pressEnterToContinue();
+                }
+                case 4 -> inSubmenu = false;
             }
         }
     }
@@ -191,13 +196,13 @@ public class DashboardMenu {
 
         boolean browsing = true;
         while (browsing) {
-            ConsoleUI.printSectionHeader("Catalog Page " + currentPage + " of " + paginator.getTotalPages() +
+            ConsoleUI.printSectionHeader("Product Catalog - Page " + currentPage + " of " + paginator.getTotalPages() +
                     " (Total: " + paginator.getTotalItems() + " items)");
 
             List<Product> pageItems = paginator.getPage(currentPage);
             ConsoleUI.displayProductTable(pageItems, student.getStudentId());
 
-            System.out.println("Navigation: [N]ext Page | [P]revious Page | [A]ction on Product | [B]ack to Browse Menu");
+            System.out.println("Navigation: [N]ext Page | [P]revious Page | [A]ction on Product | [W] Add to Wishlist | [B]ack to Browse Menu");
             String nav = ConsoleUI.readString("Choose action").toUpperCase();
 
             switch (nav) {
@@ -219,8 +224,12 @@ public class DashboardMenu {
                         currentPage = Math.max(1, paginator.getTotalPages());
                     }
                 }
+                case "W" -> {
+                    addToWishlistPrompt(student);
+                    ConsoleUI.pressEnterToContinue();
+                }
                 case "B", "E" -> browsing = false;
-                default -> ConsoleUI.printError("Invalid navigation choice. Please enter N, P, A, or B.");
+                default -> ConsoleUI.printError("Invalid navigation choice. Please enter N, P, A, W, or B.");
             }
         }
     }
@@ -259,6 +268,7 @@ public class DashboardMenu {
                 ownerLabel = rawOwner + " [OTHER STUDENT]";
             }
             System.out.println("  Owner        : " + ownerLabel);
+            System.out.println("  Listed On    : " + ConsoleUI.formatDate(p.getCreatedAt()));
             System.out.println("  Description  : " + p.getDescription());
             System.out.println("============================================================================");
 
@@ -282,17 +292,17 @@ public class DashboardMenu {
                 }
             } else if (p.getListingType() == Product.ListingType.RENT) {
                 System.out.println("Rate: Rs." + String.format("%.2f", p.getRentalPricePerDay()) + " per day");
-                String startStr = ConsoleUI.readNonEmptyString("Enter Start Date (YYYY-MM-DD)");
-                String endStr = ConsoleUI.readNonEmptyString("Enter End Date (YYYY-MM-DD)");
+                String startStr = ConsoleUI.readNonEmptyString("Enter Start Date (DD/MM/YYYY)");
+                String endStr = ConsoleUI.readNonEmptyString("Enter End Date (DD/MM/YYYY)");
 
                 try {
-                    LocalDate start = LocalDate.parse(startStr);
-                    LocalDate end = LocalDate.parse(endStr);
+                    LocalDate start = LocalDate.parse(startStr, ConsoleUI.INDIAN_DATE_FORMAT);
+                    LocalDate end = LocalDate.parse(endStr, ConsoleUI.INDIAN_DATE_FORMAT);
                     Result<RentalRequest> res = rentalService.submitRentalRequest(p.getProductId(), student, start, end);
                     if (res.isSuccess()) ConsoleUI.printSuccess(res.getMessage());
                     else ConsoleUI.printError(res.getMessage());
                 } catch (DateTimeParseException e) {
-                    ConsoleUI.printError("Invalid date format! Please use YYYY-MM-DD.");
+                    ConsoleUI.printError("Invalid date format! Please use DD/MM/YYYY (e.g. 07/12/2026).");
                 }
             } else if (p.getListingType() == Product.ListingType.DONATE) {
                 System.out.println("This item is completely FREE!");
@@ -312,12 +322,12 @@ public class DashboardMenu {
     private void searchAndFilterMenu(Student student) {
         boolean inSubmenu = true;
         while (inSubmenu && authService.isLoggedIn()) {
-            ConsoleUI.printSectionHeader("Product Search & Filtering (Stream API)");
+            ConsoleUI.printSectionHeader("Search & Filter Products");
             System.out.println("  1. Keyword Search (Name / Description / Category)");
             System.out.println("  2. Filter by Category");
             System.out.println("  3. Filter by Price Range");
             System.out.println("  4. Sort by Price (Low to High / High to Low)");
-            System.out.println("  5. View Recent Search Terms (LinkedHashMap LRU)");
+            System.out.println("  5. View Recent Search Terms");
             System.out.println("  6. Back to Main Dashboard");
             System.out.println("----------------------------------------------------------------------------");
 
@@ -459,7 +469,7 @@ public class DashboardMenu {
     private void manageMyListingsMenu(Student student) {
         boolean inSubmenu = true;
         while (inSubmenu && authService.isLoggedIn()) {
-            ConsoleUI.printSectionHeader("Manage My Listings");
+            ConsoleUI.printSectionHeader("My Listings");
             System.out.println("  1. View My Active Listings");
             System.out.println("  2. Edit a Listing");
             System.out.println("  3. Delete a Listing");
@@ -534,7 +544,7 @@ public class DashboardMenu {
     private void incomingRequestsMenu(Student student) {
         boolean inSubmenu = true;
         while (inSubmenu && authService.isLoggedIn()) {
-            ConsoleUI.printSectionHeader("Incoming Requests Management");
+            ConsoleUI.printSectionHeader("Incoming Requests");
             System.out.println("  1. Purchase Requests on my listings");
             System.out.println("  2. Rental Requests on my listings");
             System.out.println("  3. Donation Requests on my listings");
@@ -567,6 +577,12 @@ public class DashboardMenu {
                     List<RentalRequest> list = rentalService.getIncomingRequests(student.getStudentId());
                     ConsoleUI.displayRequestsTable(list);
                     if (!list.isEmpty()) {
+                        for (RentalRequest rr : list) {
+                            System.out.println("  -> Req #" + rr.getRequestId() + " Rental Period: "
+                                    + ConsoleUI.formatDate(rr.getStartDate()) + " to "
+                                    + ConsoleUI.formatDate(rr.getEndDate())
+                                    + " | Total: Rs." + String.format("%.2f", rr.getTotalCost()));
+                        }
                         int reqId = ConsoleUI.readInt("Enter Request ID to process (or 0 to cancel)", 0, 999999);
                         if (reqId > 0) {
                             int act = ConsoleUI.readInt("1. ACCEPT Rental | 2. REJECT Rental", 1, 2);
@@ -614,7 +630,7 @@ public class DashboardMenu {
     private void transactionHistoryMenu(Student student) {
         boolean inSubmenu = true;
         while (inSubmenu && authService.isLoggedIn()) {
-            ConsoleUI.printSectionHeader("My Transaction History");
+            ConsoleUI.printSectionHeader("Transaction History");
             System.out.println("  1. My Purchase Requests & Orders");
             System.out.println("  2. My Rental Bookings");
             System.out.println("  3. My Donation Claims");
@@ -631,6 +647,12 @@ public class DashboardMenu {
                 case 2 -> {
                     List<RentalRequest> rentals = rentalService.getRenterHistory(student.getStudentId());
                     ConsoleUI.displayRequestsTable(rentals);
+                    for (RentalRequest rr : rentals) {
+                        System.out.println("  -> Req #" + rr.getRequestId() + " Rental Period: "
+                                + ConsoleUI.formatDate(rr.getStartDate()) + " to "
+                                + ConsoleUI.formatDate(rr.getEndDate())
+                                + " | Total: Rs." + String.format("%.2f", rr.getTotalCost()));
+                    }
                     ConsoleUI.pressEnterToContinue();
                 }
                 case 3 -> {
@@ -655,7 +677,7 @@ public class DashboardMenu {
             } catch (Exception ignored) {
             }
 
-            ConsoleUI.printSectionHeader("My Notifications " + (unread > 0 ? "[" + unread + " NEW!]" : "[0 NEW]"));
+            ConsoleUI.printSectionHeader("Notifications " + (unread > 0 ? "[" + unread + " NEW!]" : "[0 NEW]"));
             System.out.println("  1. View All Notifications");
             System.out.println("  2. Mark All Notifications as Read");
             System.out.println("  3. Back to Main Dashboard");
@@ -675,7 +697,7 @@ public class DashboardMenu {
                                 String status = n.isRead() ? "[Read]" : "[NEW!]";
                                 System.out.printf("  %-7s %-10s : %s (%s)%n",
                                         status, "[" + n.getType() + "]",
-                                        n.getMessage(), n.getCreatedAt());
+                                        n.getMessage(), ConsoleUI.formatDateTime(n.getCreatedAt()));
                             }
                         }
                     } catch (Exception e) {
@@ -698,97 +720,162 @@ public class DashboardMenu {
     }
 
     // =========================================================================
-    // FEATURE 10: EXPORT REPORTS SUBMENU
+    // FEATURE 10: WISHLIST SUBMENU (SESSION-BASED)
     // =========================================================================
-    private void exportReportsMenu(Student student) {
+    private void wishlistMenu(Student student) {
         boolean inSubmenu = true;
         while (inSubmenu && authService.isLoggedIn()) {
-            ConsoleUI.printSectionHeader("Export Reports (File Handling - Lectures 49-54)");
-            System.out.println("  1. Export All Available Products to CSV (Character Stream / FileWriter)");
-            System.out.println("  2. Export My Full Transaction History to CSV (Generics Wildcard / BufferedWriter)");
-            System.out.println("  3. Export Marketplace Summary Report (Byte Stream / FileOutputStream)");
-            System.out.println("  4. Back to Main Dashboard");
+            ConsoleUI.printSectionHeader("My Wishlist");
+            System.out.println("  1. View My Wishlist");
+            System.out.println("  2. Remove Product from Wishlist");
+            System.out.println("  3. Back to Main Dashboard");
             System.out.println("----------------------------------------------------------------------------");
 
-            int choice = ConsoleUI.readInt("Select export option", 1, 4);
-            if (choice == 4) {
-                inSubmenu = false;
-                break;
+            int choice = ConsoleUI.readInt("Select an option", 1, 3);
+            switch (choice) {
+                case 1 -> {
+                    if (wishlist.isEmpty()) {
+                        ConsoleUI.printInfo("Your wishlist is currently empty. Browse the marketplace to add products!");
+                    } else {
+                        // Sort wishlist using Collections.sort (newest products first via Product.compareTo)
+                        Collections.sort(wishlist);
+                        ConsoleUI.printSectionHeader("My Wishlist (" + wishlist.size() + " items)");
+                        ConsoleUI.displayProductTable(wishlist, student.getStudentId());
+                    }
+                    ConsoleUI.pressEnterToContinue();
+                }
+                case 2 -> {
+                    if (wishlist.isEmpty()) {
+                        ConsoleUI.printInfo("Your wishlist is empty. There are no products to remove.");
+                    } else {
+                        ConsoleUI.displayProductTable(wishlist, student.getStudentId());
+                        int prodId = ConsoleUI.readInt("Enter Product ID to remove (or 0 to cancel)", 0, 999999);
+                        if (prodId > 0) {
+                            boolean removed = false;
+                            // Use Iterator to safely remove an element while iterating
+                            Iterator<Product> iterator = wishlist.iterator();
+                            while (iterator.hasNext()) {
+                                Product item = iterator.next();
+                                if (item.getProductId() == prodId) {
+                                    iterator.remove();
+                                    removed = true;
+                                    ConsoleUI.printSuccess("Removed '" + item.getName() + "' from your wishlist.");
+                                    break;
+                                }
+                            }
+                            if (!removed) {
+                                ConsoleUI.printWarning("Product #" + prodId + " was not found in your wishlist.");
+                            }
+                        }
+                    }
+                    ConsoleUI.pressEnterToContinue();
+                }
+                case 3 -> inSubmenu = false;
+            }
+        }
+    }
+
+    /**
+     * Prompts the student for a Product ID and adds it to their session wishlist,
+     * preventing duplicates and own listings.
+     */
+    private void addToWishlistPrompt(Student student) {
+        int prodId = ConsoleUI.readInt("Enter Product ID to add to Wishlist (or 0 to cancel)", 0, 999999);
+        if (prodId == 0) return;
+
+        try {
+            Product product = productService.getProductById(prodId);
+
+            if (product.getSellerId() == student.getStudentId()) {
+                ConsoleUI.printWarning("You cannot add your own listing to your wishlist.");
+                return;
             }
 
-            try {
-                switch (choice) {
-                    case 1 -> {
-                        String path = "reports/available_products_" + System.currentTimeMillis() + ".csv";
-                        reportService.exportToCSV(path);
-                        ConsoleUI.printSuccess("Products exported to: " + path);
-                    }
-                    case 2 -> {
-                        String path = "reports/my_transactions_" + student.getStudentId() + "_" + System.currentTimeMillis() + ".csv";
-                        int count = reportService.exportStudentTransactions(student, path);
-                        ConsoleUI.printSuccess("Exported " + count + " transaction records to: " + path);
-                    }
-                    case 3 -> {
-                        String path = "reports/marketplace_metrics_" + System.currentTimeMillis() + ".txt";
-                        reportService.exportSummaryBytes(path);
-                        ConsoleUI.printSuccess("Binary/byte metrics exported to: " + path);
-                        System.out.println("\n--- Report Preview ---");
-                        System.out.println(reportService.generateMarketplaceSummary());
-                    }
+            // Check for duplicate product using a loop
+            for (Product existing : wishlist) {
+                if (existing.getProductId() == product.getProductId()) {
+                    ConsoleUI.printWarning("'" + product.getName() + "' is already in your wishlist!");
+                    return;
                 }
-            } catch (Exception e) {
-                ConsoleUI.printError("File export error: " + e.getMessage());
             }
-            ConsoleUI.pressEnterToContinue();
+
+            wishlist.add(product);
+            ConsoleUI.printSuccess("Added '" + product.getName() + "' to your wishlist!");
+        } catch (Exception e) {
+            ConsoleUI.printError(e.getMessage());
         }
     }
 
     // =========================================================================
-    // FEATURE 11: IMPORT PRODUCTS FROM CSV SUBMENU
+    // FEATURE 11: REPORTS & DATA EXPORT SUBMENU
     // =========================================================================
-    private void importProductsMenu(Student student) {
+    private void reportsAndExportMenu(Student student) {
         boolean inSubmenu = true;
         while (inSubmenu && authService.isLoggedIn()) {
-            ConsoleUI.printSectionHeader("Import Products from CSV (Lectures 53 & 54)");
-            System.out.println("  1. Import Products from CSV File");
-            System.out.println("  2. Back to Main Dashboard");
+            ConsoleUI.printSectionHeader("Reports & Data Export");
+            System.out.println("  1. Export My Listings to CSV");
+            System.out.println("  2. View Saved Reports");
+            System.out.println("  3. Back to Main Dashboard");
             System.out.println("----------------------------------------------------------------------------");
 
-            int choice = ConsoleUI.readInt("Select an option", 1, 2);
+            int choice = ConsoleUI.readInt("Select an option", 1, 3);
             switch (choice) {
                 case 1 -> {
-                    System.out.println("Sample format: Name,CategoryID,Price,Condition,ListingType,RentalPrice,Description");
-                    String defaultPath = "data/sample_products.csv";
-                    String path = ConsoleUI.readString("Enter CSV File Path (or press ENTER for '" + defaultPath + "')");
-                    if (path.isEmpty()) path = defaultPath;
-
-                    try {
-                        List<Product> imported = FileManager.importProductsCSV(path, student.getStudentId());
-                        if (imported.isEmpty()) {
-                            ConsoleUI.printWarning("No valid product records found in file.");
-                        } else {
-                            int count = 0;
-                            for (Product p : imported) {
-                                Result<Product> res = productService.createProduct(
-                                        student.getStudentId(), p.getName(), p.getDescription(),
-                                        p.getCategoryId(), p.getPrice(), p.getRentalPricePerDay(),
-                                        p.getCondition(), p.getListingType()
-                                );
-                                if (res.isSuccess()) count++;
-                            }
-                            ConsoleUI.printSuccess("Successfully imported and listed " + count + " products!");
+                    List<Product> myListings = productService.getSellerListings(student.getStudentId());
+                    if (myListings.isEmpty()) {
+                        ConsoleUI.printInfo("You have no listings to export.");
+                    } else {
+                        String filePath = FileManager.exportListingsToCSV(student, myListings);
+                        if (filePath != null) {
+                            ConsoleUI.printSuccess("Listings exported successfully to: " + filePath);
                         }
-
-                        System.out.println("\n[Syllabus Demo] Parsing CSV tokens using StreamTokenizer (Lecture 53)...");
-                        List<String> tokens = FileManager.parseWithStreamTokenizer(path);
-                        System.out.println("Parsed " + tokens.size() + " total lexical tokens via StreamTokenizer.");
-
-                    } catch (Exception e) {
-                        ConsoleUI.printError("Import error: " + e.getMessage());
                     }
                     ConsoleUI.pressEnterToContinue();
                 }
-                case 2 -> inSubmenu = false;
+                case 2 -> viewSavedReports();
+                case 3 -> inSubmenu = false;
+            }
+        }
+    }
+
+    /**
+     * Lists saved CSV reports in data/reports/ and displays the selected file's contents.
+     * Returns to the Reports & Data Export submenu when done.
+     */
+    private void viewSavedReports() {
+        boolean viewing = true;
+        while (viewing && authService.isLoggedIn()) {
+            ConsoleUI.printSectionHeader("View Saved Reports");
+            List<File> files = FileManager.getSavedReports();
+
+            if (files.isEmpty()) {
+                ConsoleUI.printInfo("No saved CSV reports found in 'data/reports/'.");
+                ConsoleUI.printInfo("Use Export My Listings to CSV first.");
+                ConsoleUI.pressEnterToContinue();
+                return;
+            }
+
+            for (int i = 0; i < files.size(); i++) {
+                System.out.println("  " + (i + 1) + ". " + files.get(i).getName());
+            }
+            System.out.println("  0. Back to Reports & Data Export");
+            System.out.println("----------------------------------------------------------------------------");
+
+            int choice = ConsoleUI.readInt("Select a file number to view", 0, files.size());
+            if (choice == 0) {
+                viewing = false;
+            } else {
+                File selected = files.get(choice - 1);
+                ConsoleUI.printSectionHeader("Reading: " + selected.getName());
+                List<String> lines = FileManager.readReportFile(selected);
+                if (lines.isEmpty()) {
+                    ConsoleUI.printInfo("(File is empty)");
+                } else {
+                    for (String line : lines) {
+                        System.out.println("  " + line);
+                    }
+                }
+                ConsoleUI.pressEnterToContinue();
             }
         }
     }

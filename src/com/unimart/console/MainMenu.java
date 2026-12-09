@@ -43,23 +43,25 @@ public class MainMenu {
     public void display() {
         boolean running = true;
         while (running) {
-            ConsoleUI.printSectionHeader("Main Navigation");
-            System.out.println("  1. Student Registration (Chitkara Only)");
+            ConsoleUI.printSectionHeader("Main Menu");
+            System.out.println("  1. Student Registration");
             System.out.println("  2. Student Login");
-            System.out.println("  3. Browse Available Products (Public Catalog)");
-            System.out.println("  4. Browse Community Donations & Rentals");
-            System.out.println("  5. About UniMart");
-            System.out.println("  6. Exit");
+            System.out.println("  3. Browse Products");
+            System.out.println("  4. Community Rentals");
+            System.out.println("  5. Community Donations");
+            System.out.println("  6. About UniMart");
+            System.out.println("  7. Exit");
             System.out.println("----------------------------------------------------------------------------");
 
-            int choice = ConsoleUI.readInt("Select an option", 1, 6);
+            int choice = ConsoleUI.readInt("Select an option", 1, 7);
             switch (choice) {
                 case 1 -> handleRegistration();
                 case 2 -> handleLogin();
                 case 3 -> handleBrowsePublic();
-                case 4 -> handleCommunityMenu();
-                case 5 -> handleAbout();
-                case 6 -> {
+                case 4 -> browseCommunityRentals();
+                case 5 -> browseCommunityDonations();
+                case 6 -> handleAbout();
+                case 7 -> {
                     ConsoleUI.printInfo("Thank you for using UniMart. Have a great day at Chitkara University!");
                     if (notificationProcessor != null) {
                         notificationProcessor.stop();
@@ -133,7 +135,7 @@ public class MainMenu {
         boolean browsing = true;
 
         while (browsing) {
-            ConsoleUI.printSectionHeader("Available Marketplace Products - Page " + currentPage + " of " + paginator.getTotalPages() +
+            ConsoleUI.printSectionHeader("Browse Products - Page " + currentPage + " of " + paginator.getTotalPages() +
                     " (Total: " + paginator.getTotalItems() + " items)");
 
             List<Product> pageItems = paginator.getPage(currentPage);
@@ -141,7 +143,7 @@ public class MainMenu {
 
             ConsoleUI.printInfo("Showing products in ascending Product ID order.");
             ConsoleUI.printInfo("Log in with your Chitkara student account to purchase, rent, or claim items.");
-            System.out.println("Navigation: [N]ext Page | [P]revious Page | [V]iew All | [B]ack to Main Navigation");
+            System.out.println("Navigation: [N]ext Page | [P]revious Page | [V]iew All | [B]ack to Main Menu");
             String nav = ConsoleUI.readString("Choose navigation action").toUpperCase();
 
             switch (nav) {
@@ -192,27 +194,27 @@ public class MainMenu {
         }
     }
 
-    private void browseCommunityDonations() {
+    public void browseCommunityDonations() {
         List<Product> donations = productService.getCommunityDonations();
-        ConsoleUI.printSectionHeader("Community Free Donations (" + donations.size() + " default items)");
+        ConsoleUI.printSectionHeader("Community Donations (" + donations.size() + " items)");
         if (donations.isEmpty()) {
             ConsoleUI.printInfo("No community donation items found.");
         } else {
             ConsoleUI.displayProductTable(donations);
-            ConsoleUI.printInfo("All 15 community donation items are FREE of charge for Chitkara students.");
+            ConsoleUI.printInfo("Community donation items are FREE of charge for Chitkara students.");
             ConsoleUI.printInfo("Log in to your account to submit claim requests for these items.");
         }
         ConsoleUI.pressEnterToContinue();
     }
 
-    private void browseCommunityRentals() {
+    public void browseCommunityRentals() {
         List<Product> rentals = productService.getCommunityRentals();
-        ConsoleUI.printSectionHeader("Community Equipment Rentals (" + rentals.size() + " default items)");
+        ConsoleUI.printSectionHeader("Community Rentals (" + rentals.size() + " items)");
         if (rentals.isEmpty()) {
             ConsoleUI.printInfo("No community rental items found.");
         } else {
             ConsoleUI.displayProductTable(rentals);
-            ConsoleUI.printInfo("All 15 community rental items are available at nominal daily student rates.");
+            ConsoleUI.printInfo("Community rental items are available at nominal daily student rates.");
             ConsoleUI.printInfo("Log in to your account to book rental items for academic projects & events.");
         }
         ConsoleUI.pressEnterToContinue();

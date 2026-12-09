@@ -28,10 +28,11 @@ public class DonationRequest extends Request {
 
     @Override
     public String getRequestSummary() {
-        return String.format("Donation Request #%d | Product: %s | Requester: %s | Message: \"%s\" | Status: %s",
+        return String.format("Donation Request #%d | Product: %s | Requester: %s | Donor: %s | Status: %s",
                 requestId, productName != null ? productName : ("#" + productId),
                 requesterName != null ? requesterName : ("ID:" + requesterId),
-                message != null ? message : "N/A", status);
+                ownerName != null ? ownerName : ("ID:" + ownerId),
+                status);
     }
 
     public String getMessage() {

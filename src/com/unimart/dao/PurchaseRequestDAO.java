@@ -63,10 +63,14 @@ public class PurchaseRequestDAO {
     }
 
     public Optional<PurchaseRequest> findById(int requestId) throws SQLException {
-        String sql = "SELECT pr.*, p.name AS product_name, s.name AS requester_name, s.email AS requester_email " +
+        String sql = "SELECT pr.*, p.name AS product_name, c.name AS category_name, " +
+                     "s.name AS requester_name, s.email AS requester_email, " +
+                     "owner.student_id AS owner_id, owner.name AS owner_name, owner.email AS owner_email " +
                      "FROM purchase_requests pr " +
                      "JOIN products p ON pr.product_id = p.product_id " +
+                     "JOIN categories c ON p.category_id = c.category_id " +
                      "JOIN students s ON pr.buyer_id = s.student_id " +
+                     "JOIN students owner ON p.seller_id = owner.student_id " +
                      "WHERE pr.request_id = ?";
 
         try (Connection conn = DatabaseConnection.getConnection();
@@ -87,10 +91,14 @@ public class PurchaseRequestDAO {
      */
     public List<PurchaseRequest> findBySellerId(int sellerId) throws SQLException {
         List<PurchaseRequest> list = new ArrayList<>();
-        String sql = "SELECT pr.*, p.name AS product_name, s.name AS requester_name, s.email AS requester_email " +
+        String sql = "SELECT pr.*, p.name AS product_name, c.name AS category_name, " +
+                     "s.name AS requester_name, s.email AS requester_email, " +
+                     "owner.student_id AS owner_id, owner.name AS owner_name, owner.email AS owner_email " +
                      "FROM purchase_requests pr " +
                      "JOIN products p ON pr.product_id = p.product_id " +
+                     "JOIN categories c ON p.category_id = c.category_id " +
                      "JOIN students s ON pr.buyer_id = s.student_id " +
+                     "JOIN students owner ON p.seller_id = owner.student_id " +
                      "WHERE p.seller_id = ? AND pr.status = 'PENDING' " +
                      "ORDER BY pr.request_id ASC";
 
@@ -112,10 +120,14 @@ public class PurchaseRequestDAO {
      */
     public List<PurchaseRequest> findByBuyerId(int buyerId) throws SQLException {
         List<PurchaseRequest> list = new ArrayList<>();
-        String sql = "SELECT pr.*, p.name AS product_name, s.name AS requester_name, s.email AS requester_email " +
+        String sql = "SELECT pr.*, p.name AS product_name, c.name AS category_name, " +
+                     "s.name AS requester_name, s.email AS requester_email, " +
+                     "owner.student_id AS owner_id, owner.name AS owner_name, owner.email AS owner_email " +
                      "FROM purchase_requests pr " +
                      "JOIN products p ON pr.product_id = p.product_id " +
+                     "JOIN categories c ON p.category_id = c.category_id " +
                      "JOIN students s ON pr.buyer_id = s.student_id " +
+                     "JOIN students owner ON p.seller_id = owner.student_id " +
                      "WHERE pr.buyer_id = ? " +
                      "ORDER BY pr.request_id ASC";
 
@@ -226,8 +238,12 @@ public class PurchaseRequestDAO {
 
         try {
             pr.setProductName(rs.getString("product_name"));
+            pr.setCategoryName(rs.getString("category_name"));
             pr.setRequesterName(rs.getString("requester_name"));
             pr.setRequesterEmail(rs.getString("requester_email"));
+            pr.setOwnerId(rs.getInt("owner_id"));
+            pr.setOwnerName(rs.getString("owner_name"));
+            pr.setOwnerEmail(rs.getString("owner_email"));
         } catch (SQLException ignored) {
         }
 

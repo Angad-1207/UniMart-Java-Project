@@ -1,5 +1,6 @@
 package com.unimart.service;
 
+import com.unimart.console.ConsoleUI;
 import com.unimart.dao.RentalRequestDAO;
 import com.unimart.exception.InvalidRequestException;
 import com.unimart.exception.ProductNotFoundException;
@@ -101,7 +102,8 @@ public class RentalService {
                     Notification notice = new Notification(
                             product.getSellerId(),
                             "New rental request for '" + product.getName() + "' from " + renter.getName() +
-                            " (" + startDate + " to " + endDate + ", Total: Rs." + String.format("%.2f", totalCost) + ").",
+                            " (" + ConsoleUI.formatDate(startDate) + " to " + ConsoleUI.formatDate(endDate) +
+                            ", Total: Rs." + String.format("%.2f", totalCost) + ").",
                             Notification.NotificationType.RENTAL
                     );
                     notificationProcessor.enqueue(notice);
@@ -157,7 +159,7 @@ public class RentalService {
                 if (notificationProcessor != null) {
                     Notification renterNotice = new Notification(
                             req.getRenterId(),
-                            "Your rental request for '" + product.getName() + "' (" + req.getStartDate() + " to " + req.getEndDate() + ") was ACCEPTED by " + seller.getName() + "!",
+                            "Your rental request for '" + product.getName() + "' (" + ConsoleUI.formatDate(req.getStartDate()) + " to " + ConsoleUI.formatDate(req.getEndDate()) + ") was ACCEPTED by " + seller.getName() + "!",
                             Notification.NotificationType.RENTAL
                     );
                     notificationProcessor.enqueue(renterNotice);

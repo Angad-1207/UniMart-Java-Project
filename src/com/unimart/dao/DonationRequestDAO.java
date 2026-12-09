@@ -59,10 +59,14 @@ public class DonationRequestDAO {
     }
 
     public Optional<DonationRequest> findById(int requestId) throws SQLException {
-        String sql = "SELECT dr.*, p.name AS product_name, s.name AS requester_name, s.email AS requester_email " +
+        String sql = "SELECT dr.*, p.name AS product_name, c.name AS category_name, " +
+                     "s.name AS requester_name, s.email AS requester_email, " +
+                     "owner.student_id AS owner_id, owner.name AS owner_name, owner.email AS owner_email " +
                      "FROM donation_requests dr " +
                      "JOIN products p ON dr.product_id = p.product_id " +
+                     "JOIN categories c ON p.category_id = c.category_id " +
                      "JOIN students s ON dr.requester_id = s.student_id " +
+                     "JOIN students owner ON p.seller_id = owner.student_id " +
                      "WHERE dr.request_id = ?";
 
         try (Connection conn = DatabaseConnection.getConnection();
@@ -80,10 +84,14 @@ public class DonationRequestDAO {
 
     public List<DonationRequest> findBySellerId(int sellerId) throws SQLException {
         List<DonationRequest> list = new ArrayList<>();
-        String sql = "SELECT dr.*, p.name AS product_name, s.name AS requester_name, s.email AS requester_email " +
+        String sql = "SELECT dr.*, p.name AS product_name, c.name AS category_name, " +
+                     "s.name AS requester_name, s.email AS requester_email, " +
+                     "owner.student_id AS owner_id, owner.name AS owner_name, owner.email AS owner_email " +
                      "FROM donation_requests dr " +
                      "JOIN products p ON dr.product_id = p.product_id " +
+                     "JOIN categories c ON p.category_id = c.category_id " +
                      "JOIN students s ON dr.requester_id = s.student_id " +
+                     "JOIN students owner ON p.seller_id = owner.student_id " +
                      "WHERE p.seller_id = ? AND dr.status = 'PENDING' " +
                      "ORDER BY dr.request_id ASC";
 
@@ -102,10 +110,14 @@ public class DonationRequestDAO {
 
     public List<DonationRequest> findByRequesterId(int requesterId) throws SQLException {
         List<DonationRequest> list = new ArrayList<>();
-        String sql = "SELECT dr.*, p.name AS product_name, s.name AS requester_name, s.email AS requester_email " +
+        String sql = "SELECT dr.*, p.name AS product_name, c.name AS category_name, " +
+                     "s.name AS requester_name, s.email AS requester_email, " +
+                     "owner.student_id AS owner_id, owner.name AS owner_name, owner.email AS owner_email " +
                      "FROM donation_requests dr " +
                      "JOIN products p ON dr.product_id = p.product_id " +
+                     "JOIN categories c ON p.category_id = c.category_id " +
                      "JOIN students s ON dr.requester_id = s.student_id " +
+                     "JOIN students owner ON p.seller_id = owner.student_id " +
                      "WHERE dr.requester_id = ? " +
                      "ORDER BY dr.request_id ASC";
 
@@ -193,8 +205,12 @@ public class DonationRequestDAO {
 
         try {
             dr.setProductName(rs.getString("product_name"));
+            dr.setCategoryName(rs.getString("category_name"));
             dr.setRequesterName(rs.getString("requester_name"));
             dr.setRequesterEmail(rs.getString("requester_email"));
+            dr.setOwnerId(rs.getInt("owner_id"));
+            dr.setOwnerName(rs.getString("owner_name"));
+            dr.setOwnerEmail(rs.getString("owner_email"));
         } catch (SQLException ignored) {
         }
 

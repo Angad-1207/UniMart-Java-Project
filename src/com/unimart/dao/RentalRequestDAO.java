@@ -68,10 +68,14 @@ public class RentalRequestDAO {
     }
 
     public Optional<RentalRequest> findById(int requestId) throws SQLException {
-        String sql = "SELECT rr.*, p.name AS product_name, s.name AS requester_name, s.email AS requester_email " +
+        String sql = "SELECT rr.*, p.name AS product_name, c.name AS category_name, " +
+                     "s.name AS requester_name, s.email AS requester_email, " +
+                     "owner.student_id AS owner_id, owner.name AS owner_name, owner.email AS owner_email " +
                      "FROM rental_requests rr " +
                      "JOIN products p ON rr.product_id = p.product_id " +
+                     "JOIN categories c ON p.category_id = c.category_id " +
                      "JOIN students s ON rr.renter_id = s.student_id " +
+                     "JOIN students owner ON p.seller_id = owner.student_id " +
                      "WHERE rr.request_id = ?";
 
         try (Connection conn = DatabaseConnection.getConnection();
@@ -89,10 +93,14 @@ public class RentalRequestDAO {
 
     public List<RentalRequest> findBySellerId(int sellerId) throws SQLException {
         List<RentalRequest> list = new ArrayList<>();
-        String sql = "SELECT rr.*, p.name AS product_name, s.name AS requester_name, s.email AS requester_email " +
+        String sql = "SELECT rr.*, p.name AS product_name, c.name AS category_name, " +
+                     "s.name AS requester_name, s.email AS requester_email, " +
+                     "owner.student_id AS owner_id, owner.name AS owner_name, owner.email AS owner_email " +
                      "FROM rental_requests rr " +
                      "JOIN products p ON rr.product_id = p.product_id " +
+                     "JOIN categories c ON p.category_id = c.category_id " +
                      "JOIN students s ON rr.renter_id = s.student_id " +
+                     "JOIN students owner ON p.seller_id = owner.student_id " +
                      "WHERE p.seller_id = ? AND rr.status = 'PENDING' " +
                      "ORDER BY rr.request_id ASC";
 
@@ -111,10 +119,14 @@ public class RentalRequestDAO {
 
     public List<RentalRequest> findByRenterId(int renterId) throws SQLException {
         List<RentalRequest> list = new ArrayList<>();
-        String sql = "SELECT rr.*, p.name AS product_name, s.name AS requester_name, s.email AS requester_email " +
+        String sql = "SELECT rr.*, p.name AS product_name, c.name AS category_name, " +
+                     "s.name AS requester_name, s.email AS requester_email, " +
+                     "owner.student_id AS owner_id, owner.name AS owner_name, owner.email AS owner_email " +
                      "FROM rental_requests rr " +
                      "JOIN products p ON rr.product_id = p.product_id " +
+                     "JOIN categories c ON p.category_id = c.category_id " +
                      "JOIN students s ON rr.renter_id = s.student_id " +
+                     "JOIN students owner ON p.seller_id = owner.student_id " +
                      "WHERE rr.renter_id = ? " +
                      "ORDER BY rr.request_id ASC";
 
@@ -196,8 +208,12 @@ public class RentalRequestDAO {
 
         try {
             rr.setProductName(rs.getString("product_name"));
+            rr.setCategoryName(rs.getString("category_name"));
             rr.setRequesterName(rs.getString("requester_name"));
             rr.setRequesterEmail(rs.getString("requester_email"));
+            rr.setOwnerId(rs.getInt("owner_id"));
+            rr.setOwnerName(rs.getString("owner_name"));
+            rr.setOwnerEmail(rs.getString("owner_email"));
         } catch (SQLException ignored) {
         }
 

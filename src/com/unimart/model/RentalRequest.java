@@ -1,5 +1,7 @@
 package com.unimart.model;
 
+import com.unimart.console.ConsoleUI;
+
 import java.sql.Date;
 import java.sql.Timestamp;
 
@@ -32,10 +34,11 @@ public class RentalRequest extends Request {
 
     @Override
     public String getRequestSummary() {
-        return String.format("Rental Request #%d | Product: %s | Renter: %s | Period: %s to %s | Total: Rs.%.2f | Status: %s",
+        return String.format("Rental Request #%d | Product: %s | Renter: %s | Owner: %s | Period: %s to %s | Total: Rs.%.2f | Status: %s",
                 requestId, productName != null ? productName : ("#" + productId),
                 requesterName != null ? requesterName : ("ID:" + requesterId),
-                startDate, endDate, totalCost, status);
+                ownerName != null ? ownerName : ("ID:" + ownerId),
+                ConsoleUI.formatDate(startDate), ConsoleUI.formatDate(endDate), totalCost, status);
     }
 
     public int getRenterId() {

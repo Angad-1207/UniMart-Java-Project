@@ -78,10 +78,7 @@ public class Main {
 
         notificationProcessor.start();
 
-        ConsoleUI.printInfo(
-                "Background Notification Worker Thread started [State: "
-                + notificationProcessor.getWorkerState() + "]."
-        );
+        ConsoleUI.printInfo("Notification service active.");
 
         // Register JVM Shutdown Hook for clean thread termination
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
@@ -119,13 +116,6 @@ public class Main {
                 notificationProcessor
         );
 
-        ReportService reportService = new ReportService(
-                productService,
-                purchaseService,
-                rentalService,
-                donationService
-        );
-
         // 5. Initialize Presentation Layer (Menus)
         DashboardMenu dashboardMenu = new DashboardMenu(
                 authService,
@@ -133,7 +123,6 @@ public class Main {
                 purchaseService,
                 rentalService,
                 donationService,
-                reportService,
                 notificationDAO
         );
 

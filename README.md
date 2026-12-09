@@ -1,192 +1,380 @@
 # UniMart – Chitkara University Student Marketplace
 
-![Java](https://img.shields.io/badge/Java-JDK%2021%2F26-orange)
+![Java](https://img.shields.io/badge/Java-JDK%2021%2B-orange)
 ![MySQL](https://img.shields.io/badge/Database-MySQL%208.0-blue)
-![Architecture](https://img.shields.io/badge/Architecture-Console%20Layered%20(DAO%2BService)-green)
-![Status](https://img.shields.io/badge/Status-Fully%20Functional%20%26%20Verified-brightgreen)
+![Architecture](https://img.shields.io/badge/Architecture-Layered%20Architecture-green)
 
-UniMart is a Java console-based marketplace application developed exclusively for students of **Chitkara University**. It enables students to **Buy, Sell, Rent, and Donate** products (academic textbooks, lab kits, electronics, sports gear, drafters, stationery) within their campus community.
+**A Java-Based Campus Marketplace for Buying, Selling, Renting and Donating Products.**
 
----
+UniMart is a console-based student marketplace developed for **Chitkara University**. It provides a common platform where students can buy, sell, rent and donate academic and everyday products within their university community.
 
-## 🌟 Key Features & Architecture
+The application is developed using **Core Java, Object-Oriented Programming and MySQL**, following a layered architecture that separates user interaction, business logic, database operations and application models.
 
-1. **Clean Marketplace Menus & Navigation**
-   - Professional, user-friendly labels with technical syllabus terminology completely removed from all console screens.
-   - Separate, direct access from the **Main Menu** to:
-     - **Browse Products**
-     - **Community Rentals**
-     - **Community Donations**
-   - Nested student dashboard with intuitive navigation across all student operations.
-
-2. **Unlimited Student Product Listings**
-   - Students can list as many products as they want without any arbitrary limit or 2-product restriction.
-   - Comprehensive **My Listings** feature to view, edit, and delete listings.
-
-3. **Community Donations & Rentals (30 Predefined Listings)**
-   - Dedicated **UniMart Community** student identity (`community@chitkara.edu.in`).
-   - **Exactly 15 Default Donation Products**: Engineering Mathematics, DSA books, drafting kits, calculators, lab manuals, and notes—all at Rs.0.00 (`DONATE`) with status `AVAILABLE`.
-   - **Exactly 15 Default Rental Products**: Advanced scientific/graphing calculators, Arduino/Raspberry Pi kits, digital multimeters, badminton rackets, basketballs, and presentation remotes (`RENT`) with nominal daily rates and status `AVAILABLE`.
-   - 100% idempotent database seeding via `DatabaseSeeder.java` and SQL seed scripts.
-
-4. **Product Ownership & Meaningful Display via SQL JOINs**
-   - Related database information is retrieved through existing foreign key relationships:
-     - `rental_requests.product_id → products.seller_id → students.student_id` (Owner)
-     - `rental_requests.renter_id → students.student_id` (Requester)
-     - `products.category_id → categories.category_id` (Category)
-   - Console displays meaningful names for products, categories, requesters, and owners instead of bare IDs.
-   - Clear ownership indicator in tables (`[MY LISTING]`, `[OTHER STUDENT]`, `[COMMUNITY LISTING]`).
-   - Self-action blocking prevents purchasing, renting, or claiming one's own products.
-
-5. **Direct Password Authentication**
-   - Direct password comparison during login for academic project evaluation and demonstration.
-   - Preserves existing student accounts and passwords without data corruption or hashing conflicts.
-
-6. **Chitkara University Domain Validation**
-   - Enforces the `@chitkara.edu.in` university email domain during registration.
-   - Rejects non-university domains via custom checked `InvalidEmailException`.
-
-7. **Multithreaded Background Notification System**
-   - Background daemon worker thread following the Producer-Consumer pattern with synchronized queue and guarded blocks (`wait()` / `notifyAll()`).
-
-8. **Session-Based Student Wishlist (Feature 10)**
-   - Students can add products to their wishlist while browsing the catalog (`[W]`) or by Product ID.
-   - Prevents duplicate entries and blocks adding own listings.
-   - View sorted wishlist items and safely remove items using `Iterator`.
-
-9. **Reports & Data Export (Feature 11)**
-   - Dedicated **Reports & Data Export** submenu in the Student Dashboard with three options:
-     1. **Export My Listings to CSV**: Exports the logged-in student's product listings to `data/reports/` using `FileWriter` and `BufferedWriter`.
-     2. **View Saved Reports**: Lists saved CSV reports in `data/reports/` and displays their contents line by line using `FileReader` and `BufferedReader`.
-     3. **Back to Main Dashboard**: Returns to the main Student Dashboard.
-
-10. **Indian Date Format (`DD/MM/YYYY`)**
-    - All displayed dates across product tables, product details, profile membership, rental periods, request history, and CSV exports use the Indian `DD/MM/YYYY` format (and `DD/MM/YYYY hh:mm a` for timestamps) via `DateTimeFormatter`.
+UniMart aims to make student-to-student transactions more accessible, organized and convenient while encouraging the reuse of educational resources and other useful products.
 
 ---
 
-## 🛠️ Technology Stack
+## Key Features
+
+### 1. Student Registration and Authentication
+- Registration restricted to Chitkara University email addresses (`@chitkara.edu.in`).
+- Input validation and duplicate account prevention.
+- Direct password comparison during login.
+- Custom checked exceptions for invalid email addresses and duplicate registration.
+- Student login and logout functionality.
+
+### 2. Student Marketplace
+- Browse products listed by students and the UniMart Community.
+- View product details, prices, listing dates (`DD/MM/YYYY`) and ownership information.
+- Search, filter and sort available products.
+- Display listings in ascending Product ID order.
+- Filter products using categories and available price points.
+- Prevent students from purchasing, renting or claiming their own listings.
+
+### 3. Buying and Selling
+- Create unlimited product listings for sale.
+- Browse available products.
+- Submit purchase requests.
+- Manage incoming and outgoing purchase requests.
+- Accept or reject purchase requests.
+- Track request status and transaction history.
+- Edit and delete personal product listings.
+
+### 4. Rental Management
+- Browse products available for rent.
+- Submit rental requests with start and end dates in Indian `DD/MM/YYYY` format.
+- Calculate rental costs based on rental duration.
+- Validate rental schedules and prevent conflicting bookings.
+- Manage incoming and outgoing rental requests.
+- Track rental request status and rental periods.
+
+### 5. Community Donations
+- Dedicated UniMart Community identity.
+- Predefined academic resources available for donation.
+- Browse and claim donated products.
+- Process donation requests through the application.
+- Manage donation requests and their statuses.
+
+### 6. Notification System
+- Background notification processing using Java multithreading.
+- Producer-Consumer design pattern.
+- Synchronized notification queue.
+- Thread coordination using `wait()` and `notifyAll()`.
+- Background daemon worker thread.
+- Notification persistence using MySQL.
+
+### 7. Student Wishlist
+- Session-based wishlist allowing students to save products while browsing the marketplace (`[W]`) or by Product ID.
+- Prevents duplicate products and blocks adding a student's own listings.
+- Displays sorted wishlist items using `Collections.sort()` and shows a clear message when empty.
+- Safely removes products from the wishlist using `Iterator`.
+
+### 8. Reports and Data Export
+- Export personal marketplace listings into CSV files.
+- Generate individual listing reports for logged-in students with Indian `DD/MM/YYYY` listing dates.
+- Automatically create the reports directory when required.
+- Save exported CSV reports inside `data/reports/`.
+- View previously saved CSV reports.
+- Read and display report contents line by line.
+- File handling using Java I/O classes such as `File`, `FileWriter`, `BufferedWriter`, `FileReader` and `BufferedReader`.
+- Automatic resource management using try-with-resources.
+
+### 9. Console Navigation and Indian Date Formatting
+- Public marketplace browsing.
+- Student registration and authentication.
+- Student dashboard with 11 main features and Logout (12 menu options).
+- Feature-specific nested menus, including dedicated **My Wishlist** and **Reports & Data Export** submenus.
+- Separate back, logout and exit operations.
+- Formatted console interface with ANSI colors.
+- Consistent Indian date formatting (`DD/MM/YYYY`, and `DD/MM/YYYY hh:mm a` for timestamps) across product tables, profile details, rental dates, notifications, transaction history and CSV exports using `DateTimeFormatter`.
+
+---
+
+## Technology Stack
 
 | Component | Technology |
 |---|---|
-| **Language** | Java (JDK 21 / 26 compatible) |
-| **Paradigm** | Core Java, OOP, Generics, Collections (`ArrayList`, `Iterator`), File I/O (`BufferedWriter`/`BufferedReader`), `DateTimeFormatter` |
-| **Database** | MySQL 8.0 (InnoDB engine with 7 relational tables, Foreign Keys and Indexes) |
-| **Driver** | MySQL Connector/J 8.3.0 |
-| **Interface** | Formatted ANSI Console UI |
-| **Tooling** | Pure `javac` / `java` (no external build engines like Maven or Gradle required) |
+| Programming Language | Java (JDK 21 or later) |
+| Database | MySQL 8.0 |
+| Database Connectivity | JDBC |
+| JDBC Driver | MySQL Connector/J 8.3.0 |
+| Programming Concepts | OOP, Collections (`ArrayList`, `Iterator`), Generics, Exception Handling, Multithreading, Comparable, Comparator, Stream API, Date-Time API (`DateTimeFormatter`) |
+| User Interface | Formatted Java Console |
+| File Handling | Java I/O, `File`, `FileReader`, `FileWriter`, `BufferedReader`, `BufferedWriter` and CSV |
+| Compilation | `javac` and Java |
+| Build System | Windows Batch Files |
 
 ---
 
-## 🗄️ Database Tables (Preserved 7 Tables)
+## Project Architecture
 
-The database schema preserves exactly seven core relational tables:
+UniMart follows a layered architecture to separate application responsibilities and improve code organization.
 
-1. `students`: Student user accounts, login credentials, and registration timestamps.
-2. `categories`: Product category definitions (Electronics, Books, Stationery, Clothing, Accessories, Sports, Other).
-3. `products`: Marketplace items listed for sale, rent, or donation, linked to `students(seller_id)` and `categories(category_id)`.
-4. `purchase_requests`: Purchase requests from buyers to sellers with ACID transaction status.
-5. `rental_requests`: Daily rental booking requests with date ranges and conflict checks.
-6. `donation_requests`: Free giveaway requests with recipient message and status.
-7. `notifications`: Real-time student alerts processed by the background thread.
-
----
-
-## 📁 Project Directory Structure
-
+```text
+                  USER
+                    |
+                    v
+              CONSOLE LAYER
+         MainMenu / DashboardMenu
+                    |
+                    v
+               SERVICE LAYER
+        Business Logic and Validation
+                    |
+                    v
+                 DAO LAYER
+          Database Operations (JDBC)
+                    |
+                    v
+              MYSQL DATABASE
 ```
+
+### Main Java Packages
+
+| Package | Responsibility |
+|---|---|
+| `model` | Student, Product, Request and Notification entities |
+| `console` | Menus, navigation, date formatting and console interface |
+| `service` | Authentication, marketplace and transaction logic |
+| `dao` | Database operations and CRUD functionality using JDBC |
+| `util` | Database connection, validation, file handling and notifications |
+| `exception` | Custom exception handling |
+| `generic` | Reusable generic components such as `Paginator<T>` |
+
+---
+
+## Java Concepts Used in the Project
+
+The following Java concepts are used to implement different features of UniMart.
+
+| Java Concept | Where It Is Used | Purpose |
+|---|---|---|
+| Classes and Objects | `model`, `service`, `dao` packages | Represent students, products, requests and application operations using objects. |
+| Object-Oriented Programming | Throughout the project | Organizes application functionality into classes and objects. |
+| Encapsulation | Model classes | Protects object data and provides controlled access to class members. |
+| Constructors | Model and other classes | Initialize objects when they are created. |
+| Inheritance | Request model classes | Reuses common properties and behaviour through the base `Request` class. |
+| Polymorphism | Request subclasses | Supports specialized purchase, rental and donation request implementations. |
+| Abstraction | Abstract `Request` class | Provides a common structure for different request types. |
+| Interfaces | `Searchable` | Defines common searching behaviour. |
+| Exception Handling | `exception` package and database operations | Handles errors using built-in and custom exceptions. |
+| Custom Exceptions | `InvalidEmailException`, `DuplicateRegistrationException`, `ProductNotFoundException`, `InvalidRequestException` | Handles application-specific error conditions. |
+| Collections Framework | Marketplace, wishlist and request management | Stores and manages groups of products, students and requests. |
+| ArrayList | Product, wishlist and request operations | Stores collections of application objects, including the session wishlist. |
+| Iterator | `DashboardMenu.java` (Wishlist & Notifications) | Safely traverses and removes items from collections without `ConcurrentModificationException`. |
+| Collections Utility | `DashboardMenu.java` | Sorts wishlist items using `Collections.sort()`. |
+| HashSet and TreeSet | Student and product operations | Supports unique-value storage and sorted data. |
+| Generics | `generic` package – `Paginator<T>` and `Result<T>` | Creates reusable components that can work with different data types. |
+| JDBC | `dao` package and `DatabaseConnection.java` | Connects Java with MySQL and performs database operations. |
+| SQL JOINs | DAO classes | Retrieves related information such as product owners, categories and requesters. |
+| Comparable | `Product` and `Notification` | Defines natural ordering of objects. |
+| Comparator | Product sorting operations | Supports customized sorting of data. |
+| Date-Time API (`DateTimeFormatter`) | `ConsoleUI.java`, `FileManager.java`, `RentalService.java`, `DashboardMenu.java` | Formats and parses dates in Indian `DD/MM/YYYY` format and timestamps in `DD/MM/YYYY hh:mm a`. |
+| Multithreading | Notification processing | Allows notification processing to run in a separate thread. |
+| Synchronization | Notification queue | Coordinates access to shared resources between threads. |
+| Producer-Consumer Pattern | Notification system | Coordinates notification production and background processing. |
+| Daemon Threads | Notification processor | Runs background notification processing without preventing application shutdown. |
+| Lambda Expressions | Thread and collection operations where implemented | Provides concise functional expressions. |
+| Stream API | Search, filtering and data processing | Processes collections using Stream API operations where implemented. |
+| File Handling | `FileManager.java` | Reads and writes CSV reports using Java I/O classes (`File`, `exists()`, `mkdirs()`, `listFiles()`). |
+| BufferedReader and BufferedWriter | Report reading and exporting | Reads and writes text efficiently using buffered operations (`readLine()`, `write()`, `newLine()`). |
+| FileWriter and FileReader | CSV report operations | Writes and reads saved report files. |
+| Try-with-resources | File handling | Automatically closes file resources after operations. |
+| Packages | `com.unimart` and its subpackages | Organizes related Java classes into logical groups. |
+| String Handling | Registration, login, search and validation | Processes and validates textual input. |
+| Access Modifiers | Classes and their members | Controls access to classes, methods and variables. |
+
+---
+
+## Project Directory Structure
+
+```text
 UniMart/
+│
 ├── src/
 │   └── com/unimart/
-│       ├── Main.java                          # Bootstrap, daemon launcher, shutdown hooks
-│       ├── VerificationTest.java              # 8-test automated compliance verification suite
+│       ├── Main.java
+│       ├── VerificationTest.java
+│       │
 │       ├── model/
-│       │   ├── Student.java                   # Student entity (encapsulation)
-│       │   ├── Product.java                   # Product entity (implements Comparable)
-│       │   ├── Request.java                   # Abstract base class with joined owner/category
-│       │   ├── PurchaseRequest.java           # Purchase request (inheritance/polymorphism)
-│       │   ├── RentalRequest.java             # Rental booking request
-│       │   ├── DonationRequest.java           # Donation claim request
-│       │   ├── Notification.java              # Priority-based notification (Comparable)
-│       │   └── Searchable.java                # Interface for catalog searching
-│       ├── dao/
-│       │   ├── StudentDAO.java                # Student JDBC CRUD & email HashSet
-│       │   ├── ProductDAO.java                # Product JDBC CRUD, category & price sets
-│       │   ├── PurchaseRequestDAO.java        # Purchase requests with SQL JOINs (Owner/Category)
-│       │   ├── RentalRequestDAO.java          # Rental requests with SQL JOINs & date checks
-│       │   ├── DonationRequestDAO.java        # Donation requests with SQL JOINs & transactions
-│       │   └── NotificationDAO.java           # Notification persistence
-│       ├── service/
-│       │   ├── AuthService.java               # Authentication, direct password comparison
-│       │   ├── ProductService.java            # Product management, search, filtering, sorting
-│       │   ├── PurchaseService.java           # Buy request workflow & producer logic
-│       │   ├── RentalService.java             # Rent calculations & schedule validation
-│       │   └── DonationService.java           # Non-profit donation claim processing
+│       │   ├── Student.java
+│       │   ├── Product.java
+│       │   ├── Request.java
+│       │   ├── PurchaseRequest.java
+│       │   ├── RentalRequest.java
+│       │   ├── DonationRequest.java
+│       │   ├── Notification.java
+│       │   └── Searchable.java
+│       │
 │       ├── console/
-│       │   ├── ConsoleUI.java                 # Formatted banners, tables, ANSI colors, prompts
-│       │   ├── MainMenu.java                  # Main menu with direct Rentals/Donations options
-│       │   └── DashboardMenu.java             # Authenticated student dashboard (12 options incl. Wishlist & Reports)
+│       │   ├── ConsoleUI.java
+│       │   ├── MainMenu.java
+│       │   └── DashboardMenu.java
+│       │
+│       ├── dao/
+│       │   ├── StudentDAO.java
+│       │   ├── ProductDAO.java
+│       │   ├── PurchaseRequestDAO.java
+│       │   ├── RentalRequestDAO.java
+│       │   ├── DonationRequestDAO.java
+│       │   └── NotificationDAO.java
+│       │
+│       ├── service/
+│       │   ├── AuthService.java
+│       │   ├── ProductService.java
+│       │   ├── PurchaseService.java
+│       │   ├── RentalService.java
+│       │   └── DonationService.java
+│       │
 │       ├── util/
-│       │   ├── DatabaseConnection.java        # Singleton connection manager
-│       │   ├── DatabaseSeeder.java            # Idempotent community seeder (15 donations + 15 rentals)
-│       │   ├── FileManager.java               # CSV export & saved report file reader (data/reports/)
-│       │   ├── InputValidator.java            # Regex validation & Chitkara domain checks
-│       │   ├── NotificationProcessor.java     # Multithreading worker (Producer-Consumer)
-│       │   └── Result.java                    # Generic Result<T> wrapper
+│       │   ├── DatabaseConnection.java
+│       │   ├── DatabaseSeeder.java
+│       │   ├── InputValidator.java
+│       │   ├── NotificationProcessor.java
+│       │   ├── FileManager.java
+│       │   └── Result.java
+│       │
 │       ├── exception/
-│       │   ├── InvalidEmailException.java     # Checked custom exception
+│       │   ├── InvalidEmailException.java
 │       │   ├── DuplicateRegistrationException.java
-│       │   ├── ProductNotFoundException.java  # Unchecked custom exception
+│       │   ├── ProductNotFoundException.java
 │       │   └── InvalidRequestException.java
+│       │
 │       └── generic/
-│           └── Paginator.java                 # Generic in-memory Paginator<T>
-├── lib/
-│   └── mysql-connector-j-8.3.0.jar           # Official MySQL JDBC Driver
+│           └── Paginator.java
+│
 ├── database/
-│   ├── schema.sql                             # DDL table creation script (7 tables)
-│   ├── seed.sql                               # Initial demo dataset (80 products: 50 student, 15 rentals, 15 donations)
-│   └── migration_update.sql                   # Safe non-destructive update script for existing DB
-├── docs/
-│   ├── PROJECT_DOCUMENTATION.md               # Complete architectural specifications
-│   ├── SYLLABUS_MAPPING.md                    # Syllabus concept mapping
-│   └── TEST_CASES.md                          # Comprehensive test execution records
+│   ├── schema.sql
+│   ├── seed.sql
+│   └── migration_update.sql
+│
+├── lib/
+│   └── mysql-connector-j-8.3.0.jar
+│
+├── data/
+│   └── reports/
+│       └── Generated CSV Reports
+│
 ├── .gitignore
-├── build.bat                                  # Windows 1-click compilation script
-└── run.bat                                    # Windows 1-click execution script
+├── build.bat
+├── run.bat
+└── README.md
 ```
 
 ---
 
-## ⚙️ Prerequisites & Setup Instructions
+## Prerequisites
 
-### 1. Requirements
-- **Java Development Kit (JDK 21 or later)**: Ensure `javac` and `java` are available on your system `PATH`.
-- **MySQL Server 8.0**: Ensure the MySQL service is running on `localhost:3306`.
+Install the following before running UniMart:
 
-### 2. Database Initialization
+1. **Java Development Kit (JDK 21 or later)** with `java` and `javac` available in the system PATH.
+2. **MySQL Server 8.0** running on your computer.
+3. MySQL configured with the credentials used by the application.
 
-#### For a Fresh Database Setup (Initial Demo Dataset - Exactly 80 Products):
+The MySQL Connector/J driver is included in the `lib` directory.
+
+## Installation and Setup
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/Angad-1207/UniMart-Java-Project.git
+cd UniMart-Java-Project
+```
+
+### Step 2: Configure Database Connection
+
+Open:
+
+```text
+src/com/unimart/util/DatabaseConnection.java
+```
+
+Configure your local MySQL connection URL, username and password.
+
+**Important:** Do not publish personal database credentials on GitHub.
+
+### Step 3: Initialize the Database
+
+For a fresh installation, execute:
+
 ```bash
 mysql -u root -p < database/schema.sql
 mysql -u root -p < database/seed.sql
 ```
 
-#### For Updating an Existing Database Safely (Non-Destructive Migration):
+For updating an existing database, use the provided migration script where appropriate:
+
 ```powershell
 Get-Content -Path database/migration_update.sql -Raw | mysql -u root -p unimart_db
 ```
-*(Preserves all genuine student accounts, passwords, requests, and listings while removing only unreferenced test duplicates).*
+
+The application also includes automatic community data seeding through `DatabaseSeeder.java`.
+
+**Note:** The schema script is intended for fresh database initialization. Do not execute it on an existing database without checking its effects on existing data.
+
+### Step 4: Compile the Application
+
+On Windows, execute:
+
+```bash
+build.bat
+```
+
+### Step 5: Run UniMart
+
+Execute:
+
+```bash
+run.bat
+```
+
+The UniMart application will start in the console.
+
+### Step 6: Access Wishlist and Reports & Data Export
+
+After logging in:
+
+1. Open the student dashboard.
+2. Use **3. Browse Products** (`[W]`) and **10. My Wishlist** to add, view and remove wishlist items.
+3. Select **11. Reports & Data Export**.
+4. Select **Export My Listings to CSV** to generate a CSV report.
+5. Select **View Saved Reports** to view previously generated reports.
+
+Exported reports are stored inside:
+
+```text
+data/reports/
+```
 
 ---
 
-## 🚀 Compilation & Running
+## Academic Information
 
-### Windows (1-Click Batch Files)
-- **Compile:** Run `build.bat` (or `./build.bat` in PowerShell).
-- **Launch Application:** Run `run.bat` (or `./run.bat` in PowerShell).
+| Detail | Information |
+|---|---|
+| Project | UniMart – Chitkara University Student Marketplace |
+| Course | Programming in Java |
+| Assessment | Continuous Assessment 4 (CA-4) |
+| Program | B.Tech – Computer Science and Engineering |
+| Semester | 3rd Semester |
+| Submitted To | Dr. Heena Wadhwa (Professor) |
+| University | Chitkara University, Punjab |
 
-### Running the Automated Verification Suite
-```cmd
-java -cp "bin;lib/*" com.unimart.VerificationTest
-```
-*(Executes all 8 comprehensive verification checks testing 100% of requirements).*
+---
+
+## Contributors
+
+Developed collaboratively as a group academic project.
+
+**Submitted by:**
+- **Bhoomi Bansal** – `2510990968`
+- **Prapti Chadha** – `2510990865`
+- **Angad Singh Walia** – `2510990376`
+
+**Submitted to:**
+- **Dr. Heena Wadhwa** (Professor), Chitkara University, Punjab
+
+---
+
+**UniMart – Connecting Students Through a Shared Campus Marketplace.**

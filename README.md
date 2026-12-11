@@ -331,7 +331,7 @@ run.bat
 
 The UniMart application will start in the console.
 
-### Step 6: Access Wishlist and Reports & Data Export
+### Step 6: After login
 
 After logging in:
 
@@ -340,6 +340,7 @@ After logging in:
 3. Select **11. Reports & Data Export**.
 4. Select **Export My Listings to CSV** to generate a CSV report.
 5. Select **View Saved Reports** to view previously generated reports.
+6. Can buy,sell or rent products using browse products.
 
 Exported reports are stored inside:
 

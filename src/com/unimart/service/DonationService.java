@@ -74,11 +74,13 @@ public class DonationService {
 
                 // Notify donor
                 if (notificationProcessor != null) {
-                    Notification donorNotice = new Notification(
-                            product.getSellerId(),
-                            "Someone requested your donation: '" + product.getName() + "' by " + requester.getName() + " (\"" + message + "\").",
-                            Notification.NotificationType.DONATION
-                    );
+                   
+Notification donorNotice = new Notification(
+        product.getSellerId(),
+        "Someone requested your donation: '" + product.getName() + "' by " + requester.getName() + " (\"" + req.getMessage() + "\").",
+        Notification.NotificationType.DONATION
+);
+
                     notificationProcessor.enqueue(donorNotice);
                 }
 

@@ -47,6 +47,15 @@ public class ProductService implements Searchable {
         if (name == null || name.trim().length() < 3) {
             return Result.failure("Product title must be at least 3 characters long.");
         }
+        
+if (listingType == null) {
+    return Result.failure("Please select a valid listing type.");
+}
+
+if (condition == null) {
+    return Result.failure("Please select a valid product condition.");
+}
+
 
         if (listingType == Product.ListingType.DONATE) {
             price = 0.0;

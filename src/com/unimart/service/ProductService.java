@@ -56,12 +56,19 @@ public class ProductService implements Searchable {
                 return Result.failure("Selling price must be greater than Rs.0.00.");
             }
             rentalPrice = null;
-        } else if (listingType == Product.ListingType.RENT) {
-            if (rentalPrice == null || rentalPrice <= 0.0) {
-                return Result.failure("Rental price per day must be greater than Rs.0.00.");
-            }
-            price = 0.0;
-        }
+        
+} else if (listingType == Product.ListingType.RENT) {
+    if (rentalPrice == null ||
+        !InputValidator.isValidPrice(rentalPrice) ||
+        rentalPrice <= 0.0) {
+
+        return Result.failure(
+            "Rental price per day must be greater than Rs.0.00 and not exceed Rs.1,000,000.00."
+        );
+    }
+    price = 0.0;
+}
+
 
         try {
             Product product = new Product();

@@ -349,6 +349,20 @@ data/reports/
 ```
 
 ---
+## Troubleshooting
+
+If you face problems while setting up or running UniMart, check the following:
+
+| Problem | What to Check |
+|---|---|
+| Database connection failed | Make sure MySQL Server is running and the database credentials are correct. |
+| MySQL connection refused | Verify the database host (`localhost`) and port (`3306`). |
+| MySQL JDBC Driver not found | Check that the MySQL Connector/J JAR file is present inside the `lib` directory. |
+| Java compilation failed | Verify that JDK 21 or later is installed and configured in the system PATH. |
+| Application does not start | Run `build.bat` successfully before executing `run.bat`. |
+| Database or table not found | Make sure the database initialization scripts have been executed. |
+
+**Tip:** Check the error message displayed in the console before troubleshooting. It can help identify whether the problem is related to Java compilation, JDBC connectivity or MySQL configuration.
 
 ## Academic Information
 

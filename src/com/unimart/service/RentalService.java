@@ -74,8 +74,14 @@ public class RentalService {
             long days = ChronoUnit.DAYS.between(startDate, endDate);
             if (days <= 0) days = 1;
 
-            double ratePerDay = product.getRentalPricePerDay() != null ? product.getRentalPricePerDay() : 0.0;
-            double totalCost = ratePerDay * days;
+           double ratePerDay = product.getRentalPricePerDay() != null
+        ? product.getRentalPricePerDay() : 0.0;
+
+if (!InputValidator.isValidPrice(ratePerDay) || ratePerDay <= 0.0) {
+    return Result.failure("Invalid rental price. Please contact the product owner.");
+}
+
+double totalCost = ratePerDay * days;
 
             Date sqlStart = Date.valueOf(startDate);
             Date sqlEnd = Date.valueOf(endDate);

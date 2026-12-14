@@ -1,4 +1,5 @@
 # UniMart – Chitkara University Student Marketplace
+A student-focused campus marketplace built using Core Java, JDBC and MySQL, following a layered architecture.
 
 ![Java](https://img.shields.io/badge/Java-JDK%2021%2B-orange)
 ![MySQL](https://img.shields.io/badge/Database-MySQL%208.0-blue)
@@ -393,3 +394,4 @@ Developed collaboratively as a group academic project.
 ---
 
 **UniMart – Connecting Students Through a Shared Campus Marketplace.**
+**Documentation:** This README provides an overview of the existing implementation, project structure, technologies, Java concepts, and installation instructions.

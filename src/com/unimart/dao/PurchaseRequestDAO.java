@@ -1,6 +1,5 @@
 package com.unimart.dao;
 
-import com.unimart.model.Product;
 import com.unimart.model.PurchaseRequest;
 import com.unimart.model.Request;
 import com.unimart.util.DatabaseConnection;

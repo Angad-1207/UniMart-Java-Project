@@ -172,28 +172,6 @@ public class MainMenu {
         }
     }
 
-    /**
-     * Community Marketplace Submenu (Option 4).
-     * Displays community donations and rentals separately, in ascending Product ID order.
-     */
-    private void handleCommunityMenu() {
-        boolean inCommunity = true;
-        while (inCommunity) {
-            ConsoleUI.printSectionHeader("Community Marketplace (Donations & Rentals)");
-            System.out.println("  1. Browse Community Donations (15 default items)");
-            System.out.println("  2. Browse Community Rentals (15 default items)");
-            System.out.println("  3. Back to Main Navigation");
-            System.out.println("----------------------------------------------------------------------------");
-
-            int choice = ConsoleUI.readInt("Select an option", 1, 3);
-            switch (choice) {
-                case 1 -> browseCommunityDonations();
-                case 2 -> browseCommunityRentals();
-                case 3 -> inCommunity = false;
-            }
-        }
-    }
-
     public void browseCommunityDonations() {
         List<Product> donations = productService.getCommunityDonations();
         ConsoleUI.printSectionHeader("Community Donations (" + donations.size() + " items)");
